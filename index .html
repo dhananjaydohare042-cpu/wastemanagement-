@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReclaimEarth — Real-Life Waste Management Solutions</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --black: #0A0A0A;
+            --dark: #111111;
+            --panel: #181818;
+            --border: #2A2A2A;
+            --white: #F5F0E8;
+            --muted: #888880;
+            --accent: #C8F04A;
+            --orange: #F07A30;
+            --blue: #4ABAEF;
+            --red: #EF4A4A;
+            --teal: #4AEFB8;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Syne', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* CUSTOM CURSOR */
+        .cursor {
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.08s, width 0.2s, height 0.2s;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-ring {
+            width: 36px;
+            height: 36px;
+            border: 1.5px solid var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: all 0.18s ease;
+            opacity: 0.5;
+        }
+
+        /* NOISE OVERLAY */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.4;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.4rem 3.5rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(10, 10, 10, 0.9);
+            backdrop-filter: blur(20px);
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            color: var(--white);
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .nav-items {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        .nav-items a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            transition: color 0.2s;
+        }
+
+        .nav-items a:hover {
+            color: var(--accent);
+        }
+
+        .nav-tag {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.4rem 1rem;
+            border-radius: 2px;
+            text-decoration: none;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+        }
+
+        .nav-tag:hover {
+            background: var(--accent);
+            color: var(--black);
+        }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh;
+            padding: 10rem 3.5rem 4rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg-text {
+            position: absolute;
+            bottom: -2rem;
+            left: -1rem;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(8rem, 20vw, 18rem);
+            color: rgba(200, 240, 74, 0.03);
+            white-space: nowrap;
+            pointer-events: none;
+            letter-spacing: -5px;
+            line-height: 1;
+        }
+
+        .hero-left {
+            position: relative;
+            z-index: 2;
+        }
+
+        .tag-line {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--accent);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tag-line::before {
+            content: '';
+            width: 30px;
+            height: 1px;
+            background: var(--accent);
+        }
+
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4rem, 7vw, 7rem);
+            line-height: 0.92;
+            letter-spacing: 1px;
+            color: var(--white);
+            margin-bottom: 1.8rem;
+        }
+
+        h1 .accent {
+            color: var(--accent);
+            display: block;
+        }
+
+        h1 .stroke {
+            -webkit-text-stroke: 1px var(--white);
+            color: transparent;
+        }
+
+        .hero-desc {
+            font-size: 1rem;
+            color: var(--muted);
+            line-height: 1.8;
+            max-width: 480px;
+            margin-bottom: 2.5rem;
+            font-weight: 400;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn-solid {
+            background: var(--accent);
+            color: var(--black);
+            padding: 0.85rem 2rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-family: 'Syne', sans-serif;
+            transition: all 0.2s;
+            border-radius: 2px;
+        }
+
+        .btn-solid:hover {
+            background: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 0.85rem 2rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--white);
+            color: var(--white);
+        }
+
+        /* WASTE COUNTER */
+        .hero-right {
+            position: relative;
+            z-index: 2;
+        }
+
+        .counter-widget {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .counter-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .counter-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--muted);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .live-dot {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--red);
+        }
+
+        .live-dot::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--red);
+            animation: pulse 1.2s ease infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(1.3)
+            }
+        }
+
+        .waste-numbers {
+            padding: 2rem 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .waste-num-item {}
+
+        .waste-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .waste-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+            line-height: 1;
+        }
+
+        .waste-value.v-red {
+            color: var(--red);
+        }
+
+        .waste-value.v-orange {
+            color: var(--orange);
+        }
+
+        .waste-value.v-blue {
+            color: var(--blue);
+        }
+
+        .waste-value.v-teal {
+            color: var(--teal);
+        }
+
+        .waste-sub {
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-top: 0.2rem;
+        }
+
+        .waste-bar-section {
+            padding: 0 1.5rem 1.5rem;
+        }
+
+        .wbar-row {
+            margin-bottom: 0.8rem;
+        }
+
+        .wbar-top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.3rem;
+        }
+
+        .wbar-name {
+            font-size: 0.75rem;
+            color: var(--white);
+        }
+
+        .wbar-pct {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--muted);
+        }
+
+        .wbar-track {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .wbar-fill {
+            height: 100%;
+            border-radius: 2px;
+            animation: barGrow 1.5s ease both;
+            transform-origin: left;
+        }
+
+        @keyframes barGrow {
+            from {
+                width: 0 !important;
+            }
+        }
+
+        /* TICKER */
+        .ticker {
+            padding: 0.9rem 3.5rem;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            background: var(--dark);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .ticker-inner {
+            display: inline-block;
+            animation: tickerScroll 28s linear infinite;
+        }
+
+        .ticker-inner span {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin-right: 4rem;
+            letter-spacing: 1px;
+        }
+
+        .ticker-inner span b {
+            color: var(--accent);
+        }
+
+        @keyframes tickerScroll {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* STATS ROW */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-cell {
+            padding: 2.5rem 3.5rem;
+            border-right: 1px solid var(--border);
+        }
+
+        .stat-cell:last-child {
+            border-right: none;
+        }
+
+        .stat-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3rem;
+            color: var(--accent);
+            display: block;
+            line-height: 1;
+        }
+
+        .stat-desc {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 0.4rem;
+            line-height: 1.5;
+        }
+
+        /* SECTIONS */
+        section {
+            padding: 6rem 3.5rem;
+        }
+
+        .section-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--accent);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+            max-width: 60px;
+        }
+
+        h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 4vw, 3.8rem);
+            line-height: 1;
+            letter-spacing: 1px;
+            color: var(--white);
+        }
+
+        /* PROBLEM */
+        .problem-section {
+            background: var(--dark);
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 5rem;
+            align-items: start;
+            border-top: 1px solid var(--border);
+        }
+
+        .problem-left {
+            position: sticky;
+            top: 5rem;
+        }
+
+        .problem-left h2 {
+            margin-bottom: 1.5rem;
+        }
+
+        .problem-left h2 span {
+            color: var(--accent);
+        }
+
+        .problem-body {
+            font-size: 0.95rem;
+            color: var(--muted);
+            line-height: 1.9;
+            margin-bottom: 1.5rem;
+        }
+
+        .impact-tag {
+            display: inline-block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            padding: 0.3rem 0.8rem;
+            border: 1px solid;
+            border-radius: 2px;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .t-red {
+            color: var(--red);
+            border-color: var(--red);
+        }
+
+        .t-orange {
+            color: var(--orange);
+            border-color: var(--orange);
+        }
+
+        .t-blue {
+            color: var(--blue);
+            border-color: var(--blue);
+        }
+
+        .problem-right {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .problem-card {
+            background: var(--panel);
+            padding: 1.8rem 2rem;
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+            transition: border-color 0.25s, background 0.25s;
+            border-radius: 2px;
+        }
+
+        .problem-card:hover {
+            border-color: var(--accent);
+            background: rgba(200, 240, 74, 0.03);
+        }
+
+        .p-icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            background: var(--black);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+        }
+
+        .p-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 0.4rem;
+        }
+
+        .p-desc {
+            font-size: 0.83rem;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* SOLUTIONS */
+        .solutions-section {
+            background: var(--black);
+            border-top: 1px solid var(--border);
+        }
+
+        .solutions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 3rem;
+        }
+
+        .solutions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+        }
+
+        .solution-card {
+            background: var(--black);
+            padding: 2.5rem 2rem;
+            transition: background 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .solution-card::before {
+            content: attr(data-num);
+            position: absolute;
+            bottom: -1rem;
+            right: 1rem;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 6rem;
+            color: rgba(255, 255, 255, 0.03);
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .solution-card:hover {
+            background: var(--panel);
+        }
+
+        .sol-cat {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.62rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 1.2rem;
+            padding: 0.25rem 0.6rem;
+            display: inline-block;
+            border-radius: 2px;
+        }
+
+        .cat-green {
+            color: var(--accent);
+            background: rgba(200, 240, 74, 0.08);
+        }
+
+        .cat-orange {
+            color: var(--orange);
+            background: rgba(240, 122, 48, 0.08);
+        }
+
+        .cat-blue {
+            color: var(--blue);
+            background: rgba(74, 186, 239, 0.08);
+        }
+
+        .cat-teal {
+            color: var(--teal);
+            background: rgba(74, 239, 184, 0.08);
+        }
+
+        .cat-red {
+            color: var(--red);
+            background: rgba(239, 74, 74, 0.08);
+        }
+
+        .cat-yellow {
+            color: #F0D44A;
+            background: rgba(240, 212, 74, 0.08);
+        }
+
+        .sol-icon {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .sol-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--white);
+            margin-bottom: 0.7rem;
+        }
+
+        .sol-desc {
+            font-size: 0.82rem;
+            color: var(--muted);
+            line-height: 1.75;
+            margin-bottom: 1.2rem;
+        }
+
+        .sol-metrics {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .sol-metric {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 0.2rem 0.6rem;
+            border-radius: 2px;
+        }
+
+        /* TECH */
+        .tech-section {
+            background: var(--dark);
+            border-top: 1px solid var(--border);
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            margin-top: 3rem;
+        }
+
+        .tech-card {
+            background: var(--dark);
+            padding: 2rem 1.8rem;
+            transition: background 0.2s;
+        }
+
+        .tech-card:hover {
+            background: var(--panel);
+        }
+
+        .tech-icon {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .tech-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 0.5rem;
+        }
+
+        .tech-use {
+            font-size: 0.8rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* IMPACT */
+        .impact-section {
+            background: var(--accent);
+            border-top: 1px solid var(--border);
+            color: var(--black);
+        }
+
+        .impact-section .section-label {
+            color: var(--black);
+            opacity: 0.5;
+        }
+
+        .impact-section .section-label::after {
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .impact-section h2 {
+            color: var(--black);
+        }
+
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .impact-card {
+            background: rgba(0, 0, 0, 0.07);
+            padding: 2rem;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .impact-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .impact-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.8rem;
+            color: var(--black);
+            line-height: 1;
+            display: block;
+        }
+
+        .impact-text {
+            font-size: 0.85rem;
+            color: rgba(0, 0, 0, 0.65);
+            line-height: 1.6;
+            margin-top: 0.4rem;
+        }
+
+        /* TIMELINE */
+        .timeline-section {
+            background: var(--black);
+            border-top: 1px solid var(--border);
+        }
+
+        .timeline {
+            margin-top: 3rem;
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.6rem;
+            bottom: 0;
+            width: 1px;
+            background: var(--border);
+        }
+
+        .tl-item {
+            position: relative;
+            padding-bottom: 2.5rem;
+            padding-left: 2rem;
+        }
+
+        .tl-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 0.5rem;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            border: 1.5px solid var(--accent);
+            background: var(--black);
+            transform: translateX(-4px);
+        }
+
+        .tl-item.active::before {
+            background: var(--accent);
+        }
+
+        .tl-year {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent);
+            letter-spacing: 2px;
+            margin-bottom: 0.4rem;
+        }
+
+        .tl-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 0.3rem;
+        }
+
+        .tl-body {
+            font-size: 0.82rem;
+            color: var(--muted);
+            line-height: 1.65;
+            max-width: 480px;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+
+        /* CALL TO ACTION */
+        .cta-section {
+            border-top: 1px solid var(--border);
+            background: var(--panel);
+            text-align: center;
+            padding: 6rem 3.5rem;
+        }
+
+        .cta-section h2 {
+            margin-bottom: 1rem;
+        }
+
+        .cta-section h2 span {
+            color: var(--accent);
+        }
+
+        .cta-desc {
+            font-size: 0.95rem;
+            color: var(--muted);
+            max-width: 520px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.8;
+        }
+
+        .cta-row {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--dark);
+            border-top: 1px solid var(--border);
+            padding: 2rem 3.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem;
+            color: var(--white);
+            letter-spacing: 2px;
+        }
+
+        .footer-mono {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--muted);
+            letter-spacing: 1px;
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-up {
+            animation: fadeUp 0.7s ease both;
+        }
+
+        .fade-up-1 {
+            animation-delay: 0.1s;
+        }
+
+        .fade-up-2 {
+            animation-delay: 0.2s;
+        }
+
+        .fade-up-3 {
+            animation-delay: 0.35s;
+        }
+
+        .fade-up-4 {
+            animation-delay: 0.5s;
+        }
+
+        /* RESPONSIVE */
+        @media(max-width: 900px) {
+            nav {
+                padding: 1rem 1.5rem;
+            }
+
+            .nav-items a {
+                display: none;
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 7rem 1.5rem 3rem;
+            }
+
+            section {
+                padding: 4rem 1.5rem;
+            }
+
+            .problem-section {
+                grid-template-columns: 1fr;
+            }
+
+            .problem-left {
+                position: static;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .stat-cell {
+                padding: 2rem 1.5rem;
+            }
+
+            .solutions-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tech-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .impact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .two-col {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .solutions-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            footer {
+                flex-direction: column;
+                gap: 0.8rem;
+                text-align: center;
+                padding: 2rem 1.5rem;
+            }
+
+            .ticker {
+                padding: 0.9rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- NAV -->
+    <nav>
+        <div class="logo">Reclaim<span>Earth</span></div>
+        <div class="nav-items">
+            <a href="#problem">Problem</a>
+            <a href="#solutions">Solutions</a>
+            <a href="#tech">Technology</a>
+            <a href="#impact">Impact</a>
+            <a href="#solutions" class="nav-tag">ACT NOW</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg-text">WASTE</div>
+        <div class="hero-left">
+            <div class="tag-line fade-up">Real-World Waste Management</div>
+            <h1 class="fade-up fade-up-1">
+                THE TRASH
+                <span class="accent">CRISIS</span>
+                <span class="stroke">IS NOW</span>
+            </h1>
+            <p class="hero-desc fade-up fade-up-2">2.01 billion tonnes of municipal solid waste are generated globally
+                every year. Without urgent real-world solutions, this will hit 3.4 billion by 2050. Here's how we fix
+                it.</p>
+            <div class="hero-actions fade-up fade-up-3">
+                <a href="#solutions" class="btn-solid">Explore Solutions</a>
+                <a href="#problem" class="btn-ghost">See the Data</a>
+            </div>
+        </div>
+        <div class="hero-right fade-up fade-up-2">
+            <div class="counter-widget">
+                <div class="counter-header">
+                    <div class="counter-title">Global Waste Monitor — 2024</div>
+                    <div class="live-dot">LIVE DATA</div>
+                </div>
+                <div class="waste-numbers">
+                    <div class="waste-num-item">
+                        <div class="waste-label">Tonnes/Day (Global)</div>
+                        <div class="waste-value v-red" id="tpd">5,500,000</div>
+                        <div class="waste-sub">↑ +3.2% from last year</div>
+                    </div>
+                    <div class="waste-num-item">
+                        <div class="waste-label">Plastic Waste/Year</div>
+                        <div class="waste-value v-orange">400M t</div>
+                        <div class="waste-sub">Only 9% recycled</div>
+                    </div>
+                    <div class="waste-num-item">
+                        <div class="waste-label">Food Wasted Annually</div>
+                        <div class="waste-value v-blue">1.3B t</div>
+                        <div class="waste-sub">⅓ of all food produced</div>
+                    </div>
+                    <div class="waste-num-item">
+                        <div class="waste-label">E-Waste Per Year</div>
+                        <div class="waste-value v-teal">62M t</div>
+                        <div class="waste-sub">Fastest growing stream</div>
+                    </div>
+                </div>
+                <div class="waste-bar-section">
+                    <div class="wbar-row">
+                        <div class="wbar-top"><span class="wbar-name">Organic / Food Waste</span><span
+                                class="wbar-pct">44%</span></div>
+                        <div class="wbar-track">
+                            <div class="wbar-fill" style="width:44%;background:var(--teal)"></div>
+                        </div>
+                    </div>
+                    <div class="wbar-row">
+                        <div class="wbar-top"><span class="wbar-name">Plastic</span><span class="wbar-pct">12%</span>
+                        </div>
+                        <div class="wbar-track">
+                            <div class="wbar-fill" style="width:12%;background:var(--orange)"></div>
+                        </div>
+                    </div>
+                    <div class="wbar-row">
+                        <div class="wbar-top"><span class="wbar-name">Paper & Cardboard</span><span
+                                class="wbar-pct">17%</span></div>
+                        <div class="wbar-track">
+                            <div class="wbar-fill" style="width:17%;background:var(--blue)"></div>
+                        </div>
+                    </div>
+                    <div class="wbar-row">
+                        <div class="wbar-top"><span class="wbar-name">Glass & Metal</span><span
+                                class="wbar-pct">8%</span></div>
+                        <div class="wbar-track">
+                            <div class="wbar-fill" style="width:8%;background:var(--accent)"></div>
+                        </div>
+                    </div>
+                    <div class="wbar-row">
+                        <div class="wbar-top"><span class="wbar-name">Other / Mixed</span><span
+                                class="wbar-pct">19%</span></div>
+                        <div class="wbar-track">
+                            <div class="wbar-fill" style="width:19%;background:var(--red)"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TICKER -->
+    <div class="ticker">
+        <div class="ticker-inner">
+            <span>🗑️ <b>1 million</b> plastic bottles bought every minute worldwide &nbsp;·&nbsp;</span>
+            <span>🌊 <b>8M tonnes</b> of plastic enter oceans annually &nbsp;·&nbsp;</span>
+            <span>🏭 Landfills emit <b>1.6 billion tonnes</b> of CO₂ equivalent per year &nbsp;·&nbsp;</span>
+            <span>♻️ Only <b>13.5%</b> of global waste is recycled &nbsp;·&nbsp;</span>
+            <span>💡 Waste-to-energy can power <b>450 million homes</b> &nbsp;·&nbsp;</span>
+            <span>🌱 Composting reduces landfill waste by <b>30–40%</b> &nbsp;·&nbsp;</span>
+            <span>🗑️ <b>1 million</b> plastic bottles bought every minute worldwide &nbsp;·&nbsp;</span>
+            <span>🌊 <b>8M tonnes</b> of plastic enter oceans annually &nbsp;·&nbsp;</span>
+            <span>🏭 Landfills emit <b>1.6 billion tonnes</b> of CO₂ equivalent per year &nbsp;·&nbsp;</span>
+            <span>♻️ Only <b>13.5%</b> of global waste is recycled &nbsp;·&nbsp;</span>
+            <span>💡 Waste-to-energy can power <b>450 million homes</b> &nbsp;·&nbsp;</span>
+            <span>🌱 Composting reduces landfill waste by <b>30–40%</b> &nbsp;·&nbsp;</span>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+        <div class="stat-cell">
+            <span class="stat-num">2.01B</span>
+            <div class="stat-desc">Tonnes of municipal solid waste generated globally per year</div>
+        </div>
+        <div class="stat-cell">
+            <span class="stat-num">91%</span>
+            <div class="stat-desc">Of plastic is never recycled — ending up in landfills or oceans</div>
+        </div>
+        <div class="stat-cell">
+            <span class="stat-num">3.5B</span>
+            <div class="stat-desc">People lack access to proper waste collection services</div>
+        </div>
+        <div class="stat-cell">
+            <span class="stat-num">70%</span>
+            <div class="stat-desc">Reduction achievable with proper waste diversion strategies</div>
+        </div>
+    </div>
+
+    <!-- PROBLEM -->
+    <section class="problem-section" id="problem">
+        <div class="problem-left">
+            <div class="section-label">The Problem</div>
+            <h2>Why Waste Is a <span>Crisis</span></h2>
+            <p class="problem-body">Rapid urbanization and consumerism have pushed the global waste system to its
+                limits. Existing infrastructure — landfills, incinerators, informal collectors — cannot scale at the
+                pace waste is being generated.</p>
+            <p class="problem-body">The downstream effects are catastrophic: poisoned water tables, toxic air, ocean
+                plastic, greenhouse gas emissions, and an entire informal economy of waste-pickers working in dangerous
+                conditions with no safety nets.</p>
+            <div>
+                <span class="impact-tag t-red">Health Crisis</span>
+                <span class="impact-tag t-orange">Climate Impact</span>
+                <span class="impact-tag t-blue">Ocean Pollution</span>
+                <span class="impact-tag t-red">Land Degradation</span>
+                <span class="impact-tag t-orange">Economic Loss</span>
+            </div>
+        </div>
+        <div class="problem-right">
+            <div class="problem-card">
+                <div class="p-icon">🏚️</div>
+                <div>
+                    <div class="p-title">Overflowing Landfills</div>
+                    <div class="p-desc">Over 70% of waste in low-income countries goes directly to open dumps or
+                        unmanaged landfills. These leach toxic leachate into groundwater and emit methane — a greenhouse
+                        gas 80× more potent than CO₂ over 20 years.</div>
+                </div>
+            </div>
+            <div class="problem-card">
+                <div class="p-icon">🌊</div>
+                <div>
+                    <div class="p-title">Ocean Plastic Epidemic</div>
+                    <div class="p-desc">8 million tonnes of plastic flow into oceans annually, forming 5 massive garbage
+                        patches. Microplastics are now found in human blood, lungs, and placentas — a permanent
+                        contamination of our biosphere.</div>
+                </div>
+            </div>
+            <div class="problem-card">
+                <div class="p-icon">⚡</div>
+                <div>
+                    <div class="p-title">E-Waste Time Bomb</div>
+                    <div class="p-desc">62 million tonnes of electronic waste are produced annually. Less than 20% is
+                        formally recycled. The rest leaks lead, mercury, and cadmium into communities — often in the
+                        Global South where e-waste is shipped illegally.</div>
+                </div>
+            </div>
+            <div class="problem-card">
+                <div class="p-icon">🌾</div>
+                <div>
+                    <div class="p-title">Food Waste Paradox</div>
+                    <div class="p-desc">1.3 billion tonnes of food is wasted every year while 828 million people go
+                        hungry. Rotting food in landfills produces methane and wastes the water, land, and energy used
+                        to produce it in the first place.</div>
+                </div>
+            </div>
+            <div class="problem-card">
+                <div class="p-icon">🏙️</div>
+                <div>
+                    <div class="p-title">Urban Infrastructure Gap</div>
+                    <div class="p-desc">Cities in developing nations generate over 1 kg of waste per person per day but
+                        collect less than 50%. Informal settlements have no collection at all, leading to open burning
+                        and illegal dumping.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOLUTIONS -->
+    <section class="solutions-section" id="solutions">
+        <div class="solutions-header">
+            <div>
+                <div class="section-label">Real-Life Solutions</div>
+                <h2>What Actually Works</h2>
+            </div>
+            <p style="font-size:0.85rem;color:var(--muted);max-width:360px;line-height:1.7">These aren't concepts —
+                they're proven, scalable solutions being deployed in cities and countries around the world right now.
+            </p>
+        </div>
+        <div class="solutions-grid">
+            <div class="solution-card" data-num="01">
+                <span class="sol-cat cat-green">Organic Waste</span>
+                <span class="sol-icon">🌿</span>
+                <div class="sol-title">Large-Scale Composting</div>
+                <div class="sol-desc">Municipal composting programs convert food and garden waste into nutrient-rich
+                    compost for agriculture. Cities like San Francisco divert 80%+ of organic waste from landfills
+                    through mandatory composting mandates and community collection.</div>
+                <div class="sol-metrics">
+                    <span class="sol-metric">↓ 40% Landfill Load</span>
+                    <span class="sol-metric">↑ Soil Health</span>
+                    <span class="sol-metric">CO₂ Negative</span>
+                </div>
+            </div>
+            <div class="solution-card" data-num="02">
+                <span class="sol-cat cat-orange">Energy Recovery</span>
+                <span class="sol-icon">🔥</span>
+                <div class="sol-title">Waste-to-Energy Plants</div>
+                <div class="sol-desc">Modern Waste-to-Energy (WtE) facilities incinerate non-recyclable waste at 850°C+,
+                    generating electricity and district heating. Sweden recycles 99% of its waste — 50% via WtE. These
+                    plants include scrubbers that prevent harmful emissions.</div>
+                <div class="sol-metrics">
+                    <span class="sol-metric">1T Waste = 500 kWh</span>
+                    <span class="sol-metric">Air Filtered</span>
+                    <span class="sol-metric">↓ 90% Volume</span>
+                </div>
+            </div>
+            <div class="solution-card" data-num="03">
+                <span class="sol-cat cat-blue">Plastic Waste</span>
+                <span class="sol-icon">♻️</span>
+                <div class="sol-title">Plastic Roads & Construction</div>
+                <div class="sol-desc">India's PMGSY program has laid over 100,000 km of roads using shredded plastic
+                    waste mixed into bitumen. Plastic roads last 3× longer, reduce potholes, and divert billions of
+                    plastic bags and bottles from landfills annually.</div>
+                <div class="sol-metrics">
+                    <span class="sol-metric">100K+ km Built</span>
+                    <span class="sol-metric">3× Road Life</span>
+                    <span class="sol-metric">10T Plastic/km</span>
+                </div>
+            </div>
+            <div class="solution-card" data-num="04">
+                <span class="sol-cat cat-teal">Biogas</span>
+                <span class="sol-icon">💨</span>
+                <div class="sol-title">Anaerobic Digestion & Biogas</div>
+                <div class="sol-desc">Biogas digesters convert organic waste into methane fuel and digestate fertilizer.
+                    Community-scale digesters in rural India provide clean cooking gas to thousands of households while
+                    eliminating open burning of agricultural waste.</div>
+                <div class="sol-metrics">
+                    <span class="sol-metric">Clean Fuel</span>
+                    <span class="sol-metric">No Open Burning</span>
+                    <span class="sol-metric">Free Fertilizer</span>
+                </div>
+            </div>
+            <div class="solution-card" data-num="05">
+                <span class="sol-cat cat-red">E-Waste</span>
+                <span class="sol-icon">📱</span>
+                <div class="sol-title">Certified E-Waste Recycling</div>
+                <div class="sol-desc">Urban mining of e-waste extracts gold, silver, copper, and rare earth metals worth
+                    $62B annually. Japan's "Urban Mine" initiative for the 2020 Olympics recovered all medals from
+                    donated e-waste. EPR (Extended Producer Responsibility) laws make brands responsible for take-back.
+                </div>
+                <div class="sol-metrics">
+                    <span class="sol-metric">$62B Annual Value</span>
+                    <span class="sol-metric">60+ Metals</span>
+                    <span class="sol-metric">EPR Mandated</span>
+                </div>
+            </div>
+            <div class="solution-card" data-num="06">
+                <span class="sol-cat cat-yellow">Circular Economy</span>
+                <span class="sol-icon">🔄</span>
+                <div class="sol-title">Zero-Waste Circular Systems</div>
+                <div class="sol-desc">Cities like Kamikatsu, Japan (45 waste categories, 80%+ recycling) and Capannori,
+                    Italy demonstrate that near-zero waste is achievable through radical source separation, reuse
+                    networks, repair cafes, and producer responsibility schemes.</div>
+                <div class="sol-metrics">
+                    <span class="sol-metric">80%+ Diverted</span>
+                    <span class="sol-metric">Repair Economy</span>
+                    <span class="sol-metric">No Incineration</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TECH -->
+    <section class="tech-section" id="tech">
+        <div class="section-label">Technology</div>
+        <h2>Smart Waste Infrastructure</h2>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <div class="tech-icon">🤖</div>
+                <div class="tech-name">AI Sorting Robots</div>
+                <div class="tech-use">Computer vision robots (AMP Robotics, Greyparrot) identify and sort 80+ material
+                    types at 160+ picks/minute — 3× faster and 99% accurate vs. human sorters.</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">📡</div>
+                <div class="tech-name">IoT Smart Bins</div>
+                <div class="tech-use">Sensor-equipped bins send fill-level data to municipal dashboards, enabling
+                    demand-based collection routing that cuts truck mileage by 30–50%.</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">🧬</div>
+                <div class="tech-name">Enzymatic Degradation</div>
+                <div class="tech-use">Engineered enzymes (PETase, MHETase) break down PET plastic into reusable monomers
+                    in hours. French company Carbios has scaled this to industrial production.</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">🛸</div>
+                <div class="tech-name">Drone Waste Mapping</div>
+                <div class="tech-use">Drones + ML map illegal dumping sites and informal waste flows in real time,
+                    enabling targeted enforcement and collection in underserved urban areas.</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">🔗</div>
+                <div class="tech-name">Blockchain Traceability</div>
+                <div class="tech-use">Blockchain platforms track waste from source to recycler, enabling verified
+                    recycling credits, anti-dumping enforcement, and transparent plastic offset markets.</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">🌡️</div>
+                <div class="tech-name">Pyrolysis & Gasification</div>
+                <div class="tech-use">Thermal conversion of mixed plastics into synthetic diesel fuel or syngas. Plastic
+                    Energy's plants process 20,000+ tonnes/year into fuel with zero direct CO₂ emissions.</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">🦠</div>
+                <div class="tech-name">Bioplastics & Mycelium</div>
+                <div class="tech-use">Compostable bioplastics from corn starch, seaweed, and hemp replace petroleum
+                    plastics. Mycelium packaging (Ecovative) grows in 5 days and biodegrades in 30.</div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-icon">🏗️</div>
+                <div class="tech-name">Waste-Derived Materials</div>
+                <div class="tech-use">Fly ash from incinerators makes structural concrete. Textile waste becomes
+                    insulation. Construction waste is crushed for road base. Every waste stream becomes a resource
+                    stream.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section class="impact-section" id="impact">
+        <div class="section-label">The Opportunity</div>
+        <h2>If We Act Now</h2>
+        <div class="impact-grid">
+            <div class="impact-card">
+                <div class="impact-icon">🌍</div>
+                <span class="impact-num">70%</span>
+                <div class="impact-text">Of global waste can be diverted from landfills through composting, recycling,
+                    and waste-to-energy combined — with existing proven technology.</div>
+            </div>
+            <div class="impact-card">
+                <div class="impact-icon">💰</div>
+                <span class="impact-num">$4.5T</span>
+                <div class="impact-text">Estimated annual value locked in materials that are currently wasted globally.
+                    A circular economy captures this as a trillion-dollar economic opportunity.</div>
+            </div>
+            <div class="impact-card">
+                <div class="impact-icon">🌡️</div>
+                <span class="impact-num">8%</span>
+                <div class="impact-text">Of global greenhouse gas emissions come directly from waste. Eliminating open
+                    dumps and landfill methane alone would have the same climate impact as shutting hundreds of coal
+                    plants.</div>
+            </div>
+            <div class="impact-card">
+                <div class="impact-icon">💼</div>
+                <span class="impact-num">18M</span>
+                <div class="impact-text">New jobs could be created in green waste infrastructure, recycling, repair, and
+                    urban mining by 2030 — particularly in emerging economies.</div>
+            </div>
+            <div class="impact-card">
+                <div class="impact-icon">🚰</div>
+                <span class="impact-num">90%</span>
+                <div class="impact-text">Reduction in groundwater contamination achievable by replacing open dumps with
+                    engineered landfills and eliminating uncontrolled leachate in 10 years.</div>
+            </div>
+            <div class="impact-card">
+                <div class="impact-icon">🌊</div>
+                <span class="impact-num">0</span>
+                <div class="impact-text">Plastic to ocean is the target — achievable with upstream production bans,
+                    extended producer responsibility, river interception tech, and coastal clean-up networks working
+                    together.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section class="timeline-section">
+        <div class="two-col">
+            <div>
+                <div class="section-label">Roadmap</div>
+                <h2>A Decade to Transform Waste</h2>
+                <p style="font-size:0.85rem;color:var(--muted);line-height:1.8;margin-top:1.2rem;max-width:400px">A
+                    phased, achievable plan to move cities and nations from a linear trash economy to a circular,
+                    zero-waste system within 10 years.</p>
+            </div>
+            <div class="timeline">
+                <div class="tl-item active">
+                    <div class="tl-year">2024 – 2025</div>
+                    <div class="tl-title">Segregation at Source</div>
+                    <div class="tl-body">Mandate wet/dry/hazardous separation at household level. Deploy smart bins in
+                        tier-1 cities. Launch public education campaigns with measurable participation targets.</div>
+                </div>
+                <div class="tl-item active">
+                    <div class="tl-year">2025 – 2026</div>
+                    <div class="tl-title">EPR Laws & Producer Responsibility</div>
+                    <div class="tl-body">Require manufacturers to take back and recycle their packaging. Ban single-use
+                        plastics. Create plastic credit markets. Mandate recycled content in new products.</div>
+                </div>
+                <div class="tl-item">
+                    <div class="tl-year">2026 – 2028</div>
+                    <div class="tl-title">Infrastructure Scale-Up</div>
+                    <div class="tl-body">Build regional composting and biogas facilities. Commission waste-to-energy
+                        plants in dense urban centers. Formalize and certify e-waste recyclers. Retrain waste-pickers as
+                        certified recycling workers.</div>
+                </div>
+                <div class="tl-item">
+                    <div class="tl-year">2028 – 2030</div>
+                    <div class="tl-title">Circular Economy Integration</div>
+                    <div class="tl-body">All industrial zones achieve Zero Waste to Landfill. River plastic interception
+                        deployed in top 10 polluting rivers. Urban mining covers 60%+ of rare earth needs from e-waste.
+                    </div>
+                </div>
+                <div class="tl-item">
+                    <div class="tl-year">2030+</div>
+                    <div class="tl-title">Net-Zero Waste Cities</div>
+                    <div class="tl-body">First cities achieve verified Zero Waste status. Plastic production begins
+                        declining globally. Landfill emissions drop 50%. Waste becomes a fully managed, economically
+                        valuable resource stream.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="section-label" style="justify-content:center;margin-bottom:1.5rem">Take Action</div>
+        <h2>The Waste Problem Is<br><span>Also a Design Problem</span></h2>
+        <p class="cta-desc">We designed our way into this crisis — with single-use culture, linear supply chains, and
+            invisible externalities. We can design our way out. The solutions exist. The technology works. All that's
+            missing is will and scale.</p>
+        <div class="cta-row">
+            <a href="#solutions" class="btn-solid">Explore All Solutions</a>
+            <a href="#problem" class="btn-ghost">View the Data</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-logo">RECLAIM<span style="color:var(--accent)">EARTH</span></div>
+        <div class="footer-mono">Real-Life Waste Management Solutions · Problem Statement Website</div>
+        <div class="footer-mono" id="foot-time">Loading time...</div>
+    </footer>
+
+    <script>
+        // Cursor
+        const cursor = document.getElementById('cursor');
+        const ring = document.getElementById('cursorRing');
+        document.addEventListener('mousemove', e => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            setTimeout(() => {
+                ring.style.left = e.clientX + 'px';
+                ring.style.top = e.clientY + 'px';
+            }, 80);
+        });
+
+        // Scroll-triggered fade-in
+        const obs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.style.animation = 'fadeUp 0.6s ease both';
+                    e.target.style.opacity = '1';
+                    obs.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.07 });
+        document.querySelectorAll('.solution-card, .tech-card, .impact-card, .tl-item, .problem-card').forEach(el => {
+            el.style.opacity = '0';
+            obs.observe(el);
+        });
+
+        // Footer time
+        const d = new Date();
+        document.getElementById('foot-time').textContent = d.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        // Animate ticker counter (fake live)
+        setInterval(() => {
+            const el = document.getElementById('tpd');
+            const base = 5500000;
+            const jitter = Math.floor(Math.random() * 200 - 100);
+            el.textContent = (base + jitter).toLocaleString();
+        }, 2000);
+    </script>
+</body>
+
+</html>
